@@ -1,5 +1,6 @@
 import os
 import secrets
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -12,13 +13,16 @@ class Config:
 
     SECRET_KEY = os.getenv("FLASK_SECRET_KEY") or secrets.token_hex(32)
 
-    UPLOAD_FOLDER = BASE_DIR / "uploads"
-    DATA_FOLDER = BASE_DIR / "data"
+    IS_VERCEL = os.getenv("VERCEL", "").lower() in ("1", "true", "yes")
+    _RUNTIME_BASE = Path(tempfile.gettempdir()) / "researchlens" if IS_VERCEL else BASE_DIR
+
+    UPLOAD_FOLDER = _RUNTIME_BASE / "uploads"
+    DATA_FOLDER = _RUNTIME_BASE / "data"
     STATE_FILE = DATA_FOLDER / "workspace_state.json"
 
     ALLOWED_EXTENSIONS = {"pdf"}
-    MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50 MB total request size
-    MAX_FILE_SIZE = 20 * 1024 * 1024       # 20 MB per PDF
+    MAX_CONTENT_LENGTH = int(4.5 * 1024 * 1024) if IS_VERCEL else 50 * 1024 * 1024
+    MAX_FILE_SIZE = 4 * 1024 * 1024 if IS_VERCEL else 20 * 1024 * 1024
     MAX_TEXT_CHARS_FOR_AI = 22000          # Keep prompt size fast & reliable
 
     GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
