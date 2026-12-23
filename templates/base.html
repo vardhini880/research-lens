@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} — ResearchLens AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Dark Navy Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+            <path d="M11 8v6M8 11h6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ResearchLens <span class="brand-ai">AI</span></span>
+          <span class="brand-sub">Literature Copilot</span>
+        </div>
+        <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <p class="nav-label">WORKSPACE</p>
+        <a href="{{ url_for('dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('upload_page') }}" class="nav-item {% if active_page == 'upload' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Upload Papers</span>
+          <span class="nav-badge" id="sidebarPaperCount">{{ global_stats.paper_count }}</span>
+        </a>
+        <a href="{{ url_for('comparison_page') }}" class="nav-item {% if active_page == 'comparison' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="9" x2="21" y2="9"></line>
+            <line x1="9" y1="21" x2="9" y2="9"></line>
+          </svg>
+          <span>Comparison Table</span>
+        </a>
+        <a href="{{ url_for('gaps_page') }}" class="nav-item {% if active_page == 'gaps' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Research Gaps</span>
+          <span class="nav-badge nav-badge-accent" id="sidebarGapCount">{{ global_stats.gap_count }}</span>
+        </a>
+
+        <p class="nav-label nav-label-spaced">EXPORT REPORT</p>
+        <a href="{{ url_for('export_report', fmt='pdf') }}" class="nav-item nav-item-subtle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="M12 18v-6M9.5 15.5 12 18l2.5-2.5"></path>
+          </svg>
+          <span>Download PDF</span>
+        </a>
+        <a href="{{ url_for('export_report', fmt='html') }}" class="nav-item nav-item-subtle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Download HTML</span>
+        </a>
+        <a href="{{ url_for('export_report', fmt='md') }}" class="nav-item nav-item-subtle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download Markdown</span>
+        </a>
+        <a href="{{ url_for('export_report', fmt='csv') }}" class="nav-item nav-item-subtle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M3 12h18M3 18h18"></path>
+          </svg>
+          <span>Comparison CSV</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button type="button" class="mode-card {% if mode_info.is_demo %}is-demo{% else %}is-live{% endif %}" id="openModeModalBtn">
+          <div class="mode-dot"></div>
+          <div class="mode-card-text">
+            <strong>{{ mode_info.label }}</strong>
+            <span>{% if mode_info.is_demo %}Sample &amp; Local Engine{% else %}Ready for Analysis{% endif %}</span>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mode-chevron">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            <p class="page-subtitle">{% block page_subtitle %}Analyze papers, compare findings, and uncover research gaps.{% endblock %}</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="mode-pill {% if mode_info.is_demo %}demo{% else %}live{% endif %}" data-open-mode-modal>
+            <span class="dot"></span>
+            {{ mode_info.label }}
+          </button>
+
+          <div class="dropdown" id="exportDropdown">
+            <button type="button" class="btn btn-secondary" id="exportMenuBtn" aria-expanded="false" aria-haspopup="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export Report</span>
+            </button>
+            <div class="dropdown-menu" id="exportMenu" role="menu">
+              <a href="{{ url_for('export_report', fmt='pdf') }}" role="menuitem">
+                <strong>PDF Report (.pdf)</strong>
+                <small>Formatted printable report</small>
+              </a>
+              <a href="{{ url_for('export_report', fmt='html') }}" role="menuitem">
+                <strong>HTML Report (.html)</strong>
+                <small>Interactive standalone summary</small>
+              </a>
+              <a href="{{ url_for('export_report', fmt='md') }}" role="menuitem">
+                <strong>Markdown (.md)</strong>
+                <small>Great for docs &amp; Notion</small>
+              </a>
+              <a href="{{ url_for('export_report', fmt='csv') }}" role="menuitem">
+                <strong>Comparison Table (.csv)</strong>
+                <small>Open in Excel / Sheets</small>
+              </a>
+            </div>
+          </div>
+
+          <a href="{{ url_for('upload_page') }}" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Upload PDFs</span>
+          </a>
+        </div>
+      </header>
+
+      {% if mode_info.is_demo %}
+      <div class="demo-banner">
+        <div class="demo-banner-content">
+          <span class="demo-tag">DEMO MODE</span>
+          <p>
+            No AI API key configured.
+            {% if is_sample_loaded %}
+              Showing <strong>sample research data</strong> so you can explore every feature right away.
+            {% else %}
+              Using <strong>PyMuPDF text extraction + smart local analysis</strong> for uploaded PDFs.
+            {% endif %}
+          </p>
+        </div>
+        <button type="button" class="btn-link" data-open-mode-modal>How to enable Live AI →</button>
+      </div>
+      {% endif %}
+
+      {% if flash_error %}
+      <div class="alert alert-error">{{ flash_error }}</div>
+      {% endif %}
+      {% if error_message %}
+      <div class="alert alert-error">{{ error_message }}</div>
+      {% endif %}
+
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- AI Mode Info Modal -->
+  <div class="modal-backdrop" id="modeModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-labelledby="modeModalTitle">
+      <div class="modal-header">
+        <h2 id="modeModalTitle">AI Analysis Mode</h2>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="status-box {% if mode_info.is_demo %}demo{% else %}live{% endif %}">
+          <strong>Current Mode: {{ mode_info.label }}</strong>
+          <p>{{ mode_info.reason }}</p>
+          <p class="muted">Engine: {{ mode_info.provider }} &bull; {{ mode_info.model }}</p>
+        </div>
+        <h3>Enable Live AI in 3 Easy Steps</h3>
+        <ol class="steps-list">
+          <li>Copy <code>.env.example</code> to <code>.env</code> in the project folder.</li>
+          <li>Add your AI provider API key to the environment variable listed in <code>.env.example</code> (see <code>README.md</code>).</li>
+          <li>Restart Flask (<code>python app.py</code>). ResearchLens AI will automatically switch to <strong>AI Active</strong> mode!</li>
+        </ol>
+        <p class="muted small">Even in Demo Mode, uploading real PDFs extracts full text with PyMuPDF and generates structured summaries, tables, and downloadable reports.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="loadSampleFromModal">Load Sample Data</button>
+        <button type="button" class="btn btn-primary" data-close-modal>Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay" aria-hidden="true">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <h3 id="loadingTitle">Processing...</h3>
+      <p id="loadingSubtitle">Please wait while ResearchLens AI analyzes your papers.</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

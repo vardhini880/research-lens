@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Research Dashboard{% endblock %}
+{% block page_subtitle %}Overview of analyzed papers, key metrics, and discovered research gaps.{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon blue">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </div>
+    <div class="kpi-body">
+      <span class="kpi-label">Papers Analyzed</span>
+      <span class="kpi-value">{{ stats.paper_count }}</span>
+      <span class="kpi-meta">{% if is_sample_loaded %}Sample dataset active{% else %}Uploaded PDFs{% endif %}</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon purple">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+    </div>
+    <div class="kpi-body">
+      <span class="kpi-label">Pages Extracted</span>
+      <span class="kpi-value">{{ stats.total_pages }}</span>
+      <span class="kpi-meta">{{ "{:,}".format(stats.total_words) }} words parsed</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon indigo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+    <div class="kpi-body">
+      <span class="kpi-label">Research Gaps</span>
+      <span class="kpi-value">{{ stats.gap_count }}</span>
+      <span class="kpi-meta">{{ stats.high_gaps }} high priority</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon {% if mode_info.is_demo %}amber{% else %}emerald{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+    </div>
+    <div class="kpi-body">
+      <span class="kpi-label">AI Engine</span>
+      <span class="kpi-value kpi-value-sm">{{ mode_info.label }}</span>
+      <span class="kpi-meta">{{ mode_info.model }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- Hero Quick Action Bar -->
+<section class="hero-card">
+  <div class="hero-text">
+    <span class="hero-eyebrow">SMART LITERATURE WORKFLOW</span>
+    <h2>Turn stacked PDFs into structured research insights in seconds.</h2>
+    <p>
+      {% if state.synthesis_overview %}
+        {{ state.synthesis_overview }}
+      {% else %}
+        Upload multiple research paper PDFs or load our sample collection to summarize findings,
+        compare methodologies, datasets, results, and limitations, and identify research gaps with citations.
+      {% endif %}
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('upload_page') }}" class="btn btn-light">Upload PDFs</a>
+      <a href="{{ url_for('comparison_page') }}" class="btn btn-ghost-light">Compare Papers</a>
+      <a href="{{ url_for('gaps_page') }}" class="btn btn-ghost-light">Explore Gaps</a>
+      {% if not state.papers %}
+      <button type="button" class="btn btn-ghost-light" id="loadDemoBtn">Load Sample Data</button>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="mini-stat-ring">
+      <span class="ring-num">{{ stats.high_gaps }}</span>
+      <span class="ring-lbl">High-Impact Gaps</span>
+    </div>
+  </div>
+</section>
+
+<!-- Main Dashboard Grid -->
+<div class="dashboard-grid">
+  <!-- Analyzed Papers List -->
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h3>Analyzed Papers</h3>
+        <p class="card-sub">Click any paper to view its full summary and metadata</p>
+      </div>
+      <div class="card-header-actions">
+        <button type="button" class="btn btn-sm btn-secondary" id="loadDemoBtnSecondary">Load Sample</button>
+        <a href="{{ url_for('comparison_page') }}" class="btn btn-sm btn-outline">View Table</a>
+      </div>
+    </div>
+
+    {% if state.papers %}
+      <div class="paper-list">
+        {% for paper in state.papers %}
+        <article class="paper-item">
+          <div class="paper-item-main">
+            <div class="paper-badges">
+              <span class="badge badge-purple">{{ paper.category }}</span>
+              <span class="badge badge-neutral">{{ paper.year }}</span>
+              <span class="badge badge-blue">{{ paper.page_count }} pages</span>
+              {% if paper.source_mode == 'demo' %}
+                <span class="badge badge-amber">Sample</span>
+              {% else %}
+                <span class="badge badge-emerald">Analyzed</span>
+              {% endif %}
+            </div>
+            <h4 class="paper-title">
+              <a href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title }}</a>
+            </h4>
+            <p class="paper-authors">{{ paper.authors }}</p>
+            <p class="paper-summary-snippet">{{ paper.summary[:185] }}{% if paper.summary|length > 185 %}…{% endif %}</p>
+          </div>
+          <div class="paper-item-actions">
+            <a href="{{ url_for('paper_detail', paper_id=paper.id) }}" class="btn btn-sm btn-secondary">Summary</a>
+            <button type="button" class="btn btn-sm btn-danger-ghost" data-delete-paper="{{ paper.id }}" data-paper-title="{{ paper.title }}" title="Remove paper">
+              Remove
+            </button>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📄</div>
+        <h4>No papers in your workspace yet</h4>
+        <p>Upload one or more PDF files, or load the sample dataset to test every page immediately.</p>
+        <div class="empty-actions">
+          <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload PDFs</a>
+          <button type="button" class="btn btn-secondary" data-load-demo>Load Sample Data</button>
+        </div>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Right Column: Gaps Preview + Visual Breakdown -->
+  <div class="stack">
+    <!-- Top Research Gaps -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3>Top Research Gaps</h3>
+          <p class="card-sub">Highest priority opportunities across papers</p>
+        </div>
+        <a href="{{ url_for('gaps_page') }}" class="btn btn-sm btn-outline">All Gaps</a>
+      </div>
+      {% if state.research_gaps %}
+        <div class="gap-mini-list">
+          {% for gap in state.research_gaps[:3] %}
+          <a href="{{ url_for('gaps_page') }}#{{ gap.id }}" class="gap-mini-item">
+            <div class="gap-mini-top">
+              <span class="badge {% if gap.severity == 'High' %}badge-red{% elif gap.severity == 'Medium' %}badge-amber{% else %}badge-blue{% endif %}">
+                {{ gap.severity }}
+              </span>
+              <span class="confidence-text">{{ gap.confidence }}% confidence</span>
+            </div>
+            <h4>{{ gap.title }}</h4>
+            <p>{{ gap.supporting_paper_ids|length }} supporting paper{{ 's' if gap.supporting_paper_ids|length != 1 else '' }} &bull; {{ gap.category }}</p>
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">No research gaps generated yet. Upload papers and run analysis.</p>
+      {% endif %}
+    </section>
+
+    <!-- Category & Priority Breakdown -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h3>Workspace Breakdown</h3>
+          <p class="card-sub">Research domains &amp; gap priorities</p>
+        </div>
+      </div>
+      {% if stats.categories %}
+        <div class="bar-list">
+          {% for cat, count in stats.categories.items() %}
+          <div class="bar-row">
+            <div class="bar-labels">
+              <span>{{ cat }}</span>
+              <strong>{{ count }}</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: {{ ((count / stats.paper_count) * 100)|round|int if stats.paper_count else 0 }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="priority-summary">
+        <div class="priority-pill high"><span>High</span><strong>{{ stats.high_gaps }}</strong></div>
+        <div class="priority-pill medium"><span>Medium</span><strong>{{ stats.medium_gaps }}</strong></div>
+        <div class="priority-pill low"><span>Low</span><strong>{{ stats.low_gaps }}</strong></div>
+      </div>
+
+      <div class="quick-actions-row">
+        <button type="button" class="btn btn-sm btn-secondary w-full" id="reanalyzeGapsBtn">
+          Re-run Gap Analysis
+        </button>
+        <button type="button" class="btn btn-sm btn-danger-ghost w-full" id="clearWorkspaceBtn">
+          Clear Workspace
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

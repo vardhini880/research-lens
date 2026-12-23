@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Upload Papers{% endblock %}
+{% block page_title %}Upload Research Papers{% endblock %}
+{% block page_subtitle %}Upload multiple PDFs to extract text with PyMuPDF and run AI summarization &amp; gap analysis.{% endblock %}
+
+{% block content %}
+<div class="upload-layout">
+  <section class="card upload-card">
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload PDF files">
+        <input type="file" id="pdfInput" name="files" accept=".pdf,application/pdf" multiple hidden>
+        <div class="dropzone-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <h3>Drag &amp; drop multiple PDF papers here</h3>
+        <p>or click to browse from your computer &bull; Max 20 MB per PDF (50 MB total)</p>
+        <button type="button" class="btn btn-secondary" id="browseFilesBtn">Choose PDF Files</button>
+      </div>
+
+      <div class="selected-files-wrap" id="selectedFilesWrap" hidden>
+        <div class="selected-files-header">
+          <h4>Selected Files (<span id="selectedCount">0</span>)</h4>
+          <button type="button" class="btn-link danger" id="clearSelectedBtn">Clear list</button>
+        </div>
+        <ul class="selected-files-list" id="selectedFilesList"></ul>
+      </div>
+
+      <div class="upload-options">
+        <label class="checkbox-row">
+          <input type="checkbox" id="replaceSampleCheckbox" checked>
+          <span>Replace built-in sample data when uploading my first real PDF(s)</span>
+        </label>
+      </div>
+
+      <div class="upload-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="analyzeSubmitBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+          <span>Extract &amp; Analyze Papers</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-lg" data-load-demo>
+          Load Sample Papers
+        </button>
+      </div>
+
+      <div id="uploadResultBox" class="result-box" hidden></div>
+    </form>
+  </section>
+
+  <!-- Right Panel: How It Works & Current Workspace -->
+  <div class="stack">
+    <section class="card">
+      <div class="card-header">
+        <h3>Processing Pipeline</h3>
+      </div>
+      <ol class="pipeline-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>PyMuPDF Text Extraction</strong>
+            <p>Reads every page, detects title/year metadata, and cleans hyphenated line breaks.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>Structured Summarization</strong>
+            <p>{% if mode_info.is_demo %}Smart local engine extracts key sentences &amp; keywords.{% else %}AI summarizes contributions, methodology, datasets, results &amp; limits.{% endif %}</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Comparison Table</strong>
+            <p>Populates a searchable, sortable side-by-side matrix exportable as CSV.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <strong>Cross-Paper Gap Detection</strong>
+            <p>Synthesizes missing evaluations, conflicting results, and supporting citations.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Current Workspace ({{ stats.paper_count }})</h3>
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="clearWorkspaceBtnUpload">Clear All</button>
+      </div>
+      {% if state.papers %}
+        <ul class="compact-paper-list">
+          {% for p in state.papers %}
+          <li>
+            <div>
+              <a href="{{ url_for('paper_detail', paper_id=p.id) }}"><strong>{{ p.title }}</strong></a>
+              <small>{{ p.filename }} &bull; {{ p.page_count }} pages</small>
+            </div>
+            <button type="button" class="icon-btn danger" data-delete-paper="{{ p.id }}" data-paper-title="{{ p.title }}" title="Delete paper">&times;</button>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No papers uploaded yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.initUploadPage) window.initUploadPage();
+  });
+</script>
+{% endblock %}

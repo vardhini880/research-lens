@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.title }}{% endblock %}
+{% block page_title %}Paper Summary{% endblock %}
+{% block page_subtitle %}Detailed AI-structured breakdown extracted from {{ paper.filename }}.{% endblock %}
+
+{% block content %}
+<div class="breadcrumb-row">
+  <a href="{{ url_for('comparison_page') }}" class="btn btn-sm btn-secondary">← Back to Comparison</a>
+  <div class="breadcrumb-actions">
+    <button type="button" class="btn btn-sm btn-outline" id="copyCitationBtn" data-citation="{{ paper.authors }} ({{ paper.year }}). {{ paper.title }}. [Analyzed via ResearchLens AI]">
+      Copy Citation
+    </button>
+    <button type="button" class="btn btn-sm btn-danger-ghost" data-delete-paper="{{ paper.id }}" data-paper-title="{{ paper.title }}" data-redirect="{{ url_for('dashboard') }}">
+      Remove Paper
+    </button>
+  </div>
+</div>
+
+<section class="card detail-hero">
+  <div class="paper-badges">
+    <span class="badge badge-purple">{{ paper.category }}</span>
+    <span class="badge badge-neutral">{{ paper.year }}</span>
+    <span class="badge badge-blue">{{ paper.page_count }} pages &bull; {{ "{:,}".format(paper.word_count) }} words</span>
+    {% if paper.source_mode == 'demo' %}
+      <span class="badge badge-amber">Sample Data</span>
+    {% else %}
+      <span class="badge badge-emerald">Analyzed</span>
+    {% endif %}
+  </div>
+  <h2>{{ paper.title }}</h2>
+  <p class="detail-authors"><strong>Authors:</strong> {{ paper.authors }}</p>
+  <p class="detail-file"><strong>Source file:</strong> <code>{{ paper.filename }}</code> &bull; <strong>Confidence:</strong> {{ paper.confidence }}%</p>
+
+  {% if paper.warnings %}
+  <div class="alert alert-warning">
+    <strong>Extraction Notes:</strong>
+    <ul>
+      {% for w in paper.warnings %}<li>{{ w }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div class="kw-row detail-kws">
+    {% for kw in paper.keywords %}
+    <span class="kw-chip">{{ kw }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="detail-grid">
+  <section class="card">
+    <h3>Executive Summary</h3>
+    <p class="body-lg">{{ paper.summary }}</p>
+    <h4>Key Contributions</h4>
+    <ul class="clean-list">
+      {% for item in paper.key_contributions %}
+      <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>Structured Comparison Fields</h3>
+    <div class="structured-field">
+      <label>Methodology</label>
+      <p>{{ paper.methodology }}</p>
+    </div>
+    <div class="structured-field">
+      <label>Datasets &amp; Benchmarks</label>
+      <p>{{ paper.datasets }}</p>
+    </div>
+    <div class="structured-field">
+      <label>Key Results</label>
+      <p>{{ paper.results }}</p>
+    </div>
+    <div class="structured-field">
+      <label>Limitations</label>
+      <p>{{ paper.limitations }}</p>
+    </div>
+  </section>
+</div>
+
+{% if related_gaps %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h3>Research Gaps Referencing This Paper ({{ related_gaps|length }})</h3>
+      <p class="card-sub">Cross-paper opportunities linked to findings or limitations here</p>
+    </div>
+    <a href="{{ url_for('gaps_page') }}" class="btn btn-sm btn-outline">Open Research Gaps</a>
+  </div>
+  <div class="gap-mini-list">
+    {% for gap in related_gaps %}
+    <a href="{{ url_for('gaps_page') }}#{{ gap.id }}" class="gap-mini-item">
+      <div class="gap-mini-top">
+        <span class="badge {% if gap.severity == 'High' %}badge-red{% elif gap.severity == 'Medium' %}badge-amber{% else %}badge-blue{% endif %}">{{ gap.severity }}</span>
+        <span class="confidence-text">{{ gap.category }}</span>
+      </div>
+      <h4>{{ gap.title }}</h4>
+      <p>{{ gap.description[:160] }}…</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if paper.preview_text %}
+<section class="card">
+  <h3>Extracted Text Preview (PyMuPDF)</h3>
+  <pre class="text-preview">{{ paper.preview_text }}</pre>
+</section>
+{% endif %}
+{% endblock %}

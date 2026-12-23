@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Research Gaps{% endblock %}
+{% block page_title %}Identified Research Gaps{% endblock %}
+{% block page_subtitle %}Actionable opportunities synthesized across papers with supporting references.{% endblock %}
+
+{% block content %}
+{% if state.synthesis_overview %}
+<section class="synthesis-banner card">
+  <div class="synthesis-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"/></svg>
+  </div>
+  <div>
+    <h3>Executive Synthesis</h3>
+    <p>{{ state.synthesis_overview }}</p>
+  </div>
+  <button type="button" class="btn btn-primary btn-sm" id="reanalyzeGapsPageBtn">Re-analyze Gaps</button>
+</section>
+{% endif %}
+
+<section class="card filter-bar">
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="gapSearch" placeholder="Search research gaps, directions, or supporting papers...">
+  </div>
+  <div class="filter-group">
+    <select id="gapSeverityFilter" aria-label="Filter by priority">
+      <option value="">All Priorities</option>
+      <option value="High">High Priority</option>
+      <option value="Medium">Medium Priority</option>
+      <option value="Low">Low Priority</option>
+    </select>
+    <select id="gapCategoryFilter" aria-label="Filter by category">
+      <option value="">All Categories</option>
+      {% for cat in gap_categories %}
+      <option value="{{ cat }}">{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <a href="{{ url_for('export_report', fmt='pdf') }}" class="btn btn-secondary btn-sm">Download PDF</a>
+  </div>
+</section>
+
+{% if state.research_gaps %}
+  <div class="gaps-grid" id="gapsGrid">
+    {% for gap in state.research_gaps %}
+    <article class="card gap-card" id="{{ gap.id }}" data-severity="{{ gap.severity }}" data-category="{{ gap.category }}">
+      <div class="gap-card-header">
+        <div class="gap-meta-badges">
+          <span class="badge {% if gap.severity == 'High' %}badge-red{% elif gap.severity == 'Medium' %}badge-amber{% else %}badge-blue{% endif %}">
+            {{ gap.severity }} Priority
+          </span>
+          <span class="badge badge-purple">{{ gap.category }}</span>
+        </div>
+        <div class="confidence-pill" title="Confidence score">
+          <span>{{ gap.confidence }}%</span>
+          <div class="mini-bar"><div style="width: {{ gap.confidence }}%"></div></div>
+        </div>
+      </div>
+
+      <h3 class="gap-title">{{ gap.title }}</h3>
+      <p class="gap-desc">{{ gap.description }}</p>
+
+      <div class="gap-direction">
+        <strong>Suggested Research Direction</strong>
+        <p>{{ gap.suggested_direction }}</p>
+      </div>
+
+      {% if gap.evidence_note %}
+      <p class="gap-evidence"><strong>Evidence:</strong> {{ gap.evidence_note }}</p>
+      {% endif %}
+
+      <div class="gap-refs">
+        <span class="refs-label">Supporting Paper References ({{ gap.supporting_paper_ids|length }}):</span>
+        <div class="ref-chips">
+          {% for pid in gap.supporting_paper_ids %}
+            {% set ref_paper = paper_map.get(pid) %}
+            {% if ref_paper %}
+            <a href="{{ url_for('paper_detail', paper_id=pid) }}" class="ref-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>{{ ref_paper.title[:52] }}{% if ref_paper.title|length > 52 %}…{% endif %} ({{ ref_paper.year }})</span>
+            </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="gap-card-footer">
+        <button type="button" class="btn btn-sm btn-outline" data-copy-gap="{{ gap.title }} — {{ gap.description }} Suggested direction: {{ gap.suggested_direction }}">
+          Copy Gap Idea
+        </button>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="table-footer-note" id="gapResultCount">Showing {{ state.research_gaps|length }} of {{ state.research_gaps|length }} research gap(s)</p>
+{% else %}
+  <section class="card empty-state">
+    <div class="empty-icon">💡</div>
+    <h4>No research gaps discovered yet</h4>
+    <p>Upload multiple PDFs (or load sample data) and click "Re-analyze Gaps" to identify open research opportunities.</p>
+    <div class="empty-actions">
+      <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload PDFs</a>
+      <button type="button" class="btn btn-secondary" data-load-demo>Load Sample Data</button>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.initGapsPage) window.initGapsPage();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Comparison Table{% endblock %}
+{% block page_title %}Paper Comparison Table{% endblock %}
+{% block page_subtitle %}Compare methodologies, datasets, results, and limitations side-by-side.{% endblock %}
+
+{% block content %}
+<section class="card">
+  <!-- Toolbar -->
+  <div class="table-toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="compareSearch" placeholder="Search title, dataset, method, result, or keyword...">
+    </div>
+    <div class="filter-group">
+      <select id="filterCategory" aria-label="Filter by category">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}">{{ cat }}</option>
+        {% endfor %}
+      </select>
+      <select id="filterYear" aria-label="Filter by year">
+        <option value="">All Years</option>
+        {% for yr in years %}
+        <option value="{{ yr }}">{{ yr }}</option>
+        {% endfor %}
+      </select>
+      <a href="{{ url_for('export_report', fmt='csv') }}" class="btn btn-secondary btn-sm">Export CSV</a>
+    </div>
+  </div>
+
+  <!-- Column visibility toggles -->
+  <div class="col-toggles" id="colToggles">
+    <span class="muted small">Visible columns:</span>
+    <label><input type="checkbox" data-col="methodology" checked> Methodology</label>
+    <label><input type="checkbox" data-col="datasets" checked> Datasets</label>
+    <label><input type="checkbox" data-col="results" checked> Results</label>
+    <label><input type="checkbox" data-col="limitations" checked> Limitations</label>
+  </div>
+
+  {% if state.papers %}
+    <div class="table-wrap">
+      <table class="compare-table" id="comparisonTable">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="title">Paper &amp; Metadata <span class="sort-icon">↕</span></th>
+            <th data-col="methodology">Methodology</th>
+            <th data-col="datasets">Datasets</th>
+            <th data-col="results">Key Results</th>
+            <th data-col="limitations">Limitations</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for paper in state.papers %}
+          <tr data-category="{{ paper.category }}" data-year="{{ paper.year }}" data-title="{{ paper.title|lower }}">
+            <td class="paper-col">
+              <div class="paper-badges compact">
+                <span class="badge badge-purple">{{ paper.category }}</span>
+                <span class="badge badge-neutral">{{ paper.year }}</span>
+              </div>
+              <a class="table-paper-title" href="{{ url_for('paper_detail', paper_id=paper.id) }}">{{ paper.title }}</a>
+              <p class="table-authors">{{ paper.authors }}</p>
+              <div class="kw-row">
+                {% for kw in paper.keywords[:4] %}
+                <span class="kw-chip">{{ kw }}</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td data-col="methodology"><div class="cell-text">{{ paper.methodology }}</div></td>
+            <td data-col="datasets"><div class="cell-text">{{ paper.datasets }}</div></td>
+            <td data-col="results"><div class="cell-text">{{ paper.results }}</div></td>
+            <td data-col="limitations"><div class="cell-text">{{ paper.limitations }}</div></td>
+            <td class="actions-col">
+              <a href="{{ url_for('paper_detail', paper_id=paper.id) }}" class="btn btn-sm btn-secondary">Details</a>
+              <button type="button" class="btn btn-sm btn-danger-ghost" data-delete-paper="{{ paper.id }}" data-paper-title="{{ paper.title }}">Remove</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="table-footer-note" id="compareResultCount">Showing {{ state.papers|length }} of {{ state.papers|length }} paper(s)</p>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <h4>No papers to compare yet</h4>
+      <p>Upload at least two PDFs or load our sample dataset to generate a structured comparison matrix.</p>
+      <div class="empty-actions">
+        <a href="{{ url_for('upload_page') }}" class="btn btn-primary">Upload PDFs</a>
+        <button type="button" class="btn btn-secondary" data-load-demo>Load Sample Data</button>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.initComparisonPage) window.initComparisonPage();
+  });
+</script>
+{% endblock %}
